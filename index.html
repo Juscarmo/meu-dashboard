@@ -1,0 +1,821 @@
+
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Início de Dia</title>
+
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            /* Fundo escuro elegante (slate-900) */
+            --card-bg: rgba(30, 41, 59, 0.6);
+            /* Fundo dos cards translúcido */
+            --card-border: rgba(255, 255, 255, 0.08);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-purple: #a855f7;
+            --accent-pink: #ec4899;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-color);
+            background-image:
+                radial-gradient(circle at 15% 50%, rgba(168, 85, 247, 0.12) 0%, transparent 50%),
+                radial-gradient(circle at 85% 30%, rgba(59, 130, 246, 0.12) 0%, transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1100px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 3.5rem;
+        }
+
+        header {
+            text-align: left;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        h1 {
+            font-size: 3.8rem;
+            font-weight: 800;
+            margin-bottom: 0.75rem;
+            background: linear-gradient(to right, #00ff87, #60efff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.2;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            font-size: 1.6rem;
+            color: var(--text-primary);
+            font-weight: 300;
+            margin-bottom: 1.5rem;
+            opacity: 0.9;
+        }
+
+        .date {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            font-weight: 300;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .date svg {
+            width: 22px;
+            height: 22px;
+            stroke-width: 1.5;
+            opacity: 0.8;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.8s ease-out backwards;
+            cursor: default;
+        }
+
+        /* Efeito cascata na animação dos cards */
+        .card:nth-child(1) {
+            animation-delay: 0.1s;
+        }
+
+        .card:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .card:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+        /* Brilho ao passar o mouse */
+        .card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+            transform: skewX(-20deg);
+            transition: all 0.6s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.4);
+            border-color: rgba(255, 255, 255, 0.15);
+            background: rgba(40, 53, 75, 0.7);
+        }
+
+        .card:hover::after {
+            left: 200%;
+        }
+
+        .card-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.5rem;
+            font-size: 1.8rem;
+        }
+
+        .icon-blue {
+            background: rgba(59, 130, 246, 0.15);
+            color: #60a5fa;
+        }
+
+        .icon-purple {
+            background: rgba(168, 85, 247, 0.15);
+            color: #c084fc;
+        }
+
+        .icon-pink {
+            background: rgba(236, 72, 153, 0.15);
+            color: #f472b6;
+        }
+
+        .card-title {
+            font-size: 1.15rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        .card-value {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1;
+        }
+
+        .chart-header {
+            font-size: 1.25rem;
+            color: var(--text-primary);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: 1.8fr 1.2fr;
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .agenda-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            margin-top: 0.5rem;
+        }
+
+        .agenda-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        .agenda-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateX(4px);
+        }
+
+        .agenda-time {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--accent-purple);
+            min-width: 60px;
+        }
+
+        .agenda-details {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+
+        .agenda-title {
+            font-size: 1rem;
+            color: var(--text-primary);
+            font-weight: 400;
+        }
+
+        .agenda-duration {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .login-btn {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 0.8rem 1.5rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Outfit', sans-serif;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .login-btn:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            width: 100%;
+        }
+
+        /* Animações Keyframes */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .auth-button {
+            background-color: white;
+            color: #1f2937;
+            border: none;
+            border-radius: 12px;
+            padding: 0.6rem 1.2rem;
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: 'Outfit', sans-serif;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s;
+            margin-top: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .auth-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Responsividade */
+        @media (max-width: 900px) {
+            .bottom-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+
+            .container {
+                gap: 2rem;
+                padding: 1rem;
+            }
+
+            .card {
+                padding: 1.5rem;
+            }
+
+            .card-value {
+                font-size: 2.8rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Por onde começo hoje?</h1>
+            <p class="subtitle">Vamos nessa! Jussara 💪</p>
+            <p style="font-size: 1.4rem; color: #ffffff; font-style: italic; margin-top: -0.8rem; margin-bottom: 1.5rem; font-weight: 400; text-shadow: 0 0 10px rgba(255,255,255,0.4), 0 0 20px rgba(96, 239, 255, 0.6); letter-spacing: 0.5px;">"Tudo posso naquele que me fortalece 🦋"</p>
+            <div class="date" id="current-date">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span id="date-text">Calculando data...</span>
+            </div>
+            <button id="authorize_button" class="auth-button" style="display: none;" onclick="handleAuthClick()">
+                <svg viewBox="0 0 48 48" width="20px" height="20px"><path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/><path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"/><path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/><path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"/></svg>
+                Entrar com Google
+            </button>
+            <button id="signout_button" class="auth-button" style="display: none;" onclick="handleSignoutClick()">
+                Sair
+            </button>
+        </header>
+
+        <div class="grid">
+            <!-- Card de Emails -->
+            <div class="card">
+                <div class="card-icon icon-blue">
+                    📧
+                </div>
+                <div class="card-title">Emails não lidos</div>
+                <div class="card-value" id="emails-count">-</div>
+            </div>
+
+            <!-- Card de Reuniões -->
+            <div class="card">
+                <div class="card-icon icon-purple">
+                    📅
+                </div>
+                <div class="card-title">Reuniões (7 dias)</div>
+                <div class="card-value" id="meetings-count">-</div>
+            </div>
+
+            <!-- Card de Tarefas -->
+            <div class="card">
+                <div class="card-icon icon-pink">
+                    ✅
+                </div>
+                <div class="card-title">Tarefas pendentes</div>
+                <div class="card-value" id="tasks-count">5</div>
+            </div>
+        </div>
+
+        <div class="bottom-grid">
+            <!-- Gráfico de Volume de Emails -->
+            <div class="card" style="animation-delay: 0.4s;">
+                <div class="chart-header">
+                    📊 Volume de e-mails na semana
+                </div>
+                <div style="position: relative; height: 320px; width: 100%;">
+                    <canvas id="emailsChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Agenda de hoje -->
+            <div class="card agenda-card" style="animation-delay: 0.5s;">
+                <div class="chart-header">
+                    📅 Agenda (Próximos 7 dias)
+                </div>
+                <div class="agenda-list" id="agenda-list">
+                    <div class="agenda-item" style="justify-content: center; opacity: 0.5;">
+                        Faça login com o Google para ver sua agenda
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        /*
+        // --- GOOGLE API INTEGRATION ---
+        const CLIENT_ID = '51718979006-4h5igeee51cc7qktbgqas0t2navd87u7.apps.googleusercontent.com';
+        const DISCOVERY_DOCS = [
+            'https://www.googleapis.com/discovery/v1/apis/gmail/v1/rest',
+            'https://www.googleapis.com/discovery/v1/apis/calendar/v3/rest'
+        ];
+        const SCOPES = 'https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/calendar.readonly';
+
+        let tokenClient;
+        let gapiInited = false;
+        let gisInited = false;
+
+        function gapiLoaded() {
+            gapi.load('client', initializeGapiClient);
+        }
+
+        async function initializeGapiClient() {
+            await gapi.client.init({
+                discoveryDocs: DISCOVERY_DOCS,
+            });
+            gapiInited = true;
+            maybeEnableButtons();
+        }
+
+        function gisLoaded() {
+            tokenClient = google.accounts.oauth2.initTokenClient({
+                client_id: CLIENT_ID,
+                scope: SCOPES,
+                callback: '', // definido em handleAuthClick
+            });
+            gisInited = true;
+            maybeEnableButtons();
+        }
+
+        function maybeEnableButtons() {
+            if (gapiInited && gisInited) {
+                document.getElementById('login-btn').style.visibility = 'visible';
+            }
+        }
+
+        function handleAuthClick() {
+            tokenClient.callback = async (resp) => {
+                if (resp.error !== undefined) {
+                    throw (resp);
+                }
+                const btn = document.getElementById('login-btn');
+                const originalHTML = btn.innerHTML;
+                btn.innerHTML = 'Atualizando...';
+                await fetchRealData();
+                btn.style.display = 'none';
+            };
+
+            if (gapi.client.getToken() === null) {
+                tokenClient.requestAccessToken({prompt: 'consent'});
+            } else {
+                tokenClient.requestAccessToken({prompt: ''});
+            }
+        }
+
+        async function getUnreadEmailsCount() {
+            try {
+                const response = await gapi.client.gmail.users.messages.list({
+                    'userId': 'me',
+                    'q': 'is:unread in:inbox'
+                });
+                const messages = response.result.messages;
+                return messages ? messages.length : 0;
+            } catch (err) {
+                console.error('Erro ao buscar emails:', err);
+                return 0;
+            }
+        }
+
+        async function getMeetingsToday() {
+            try {
+                const now = new Date();
+                const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0);
+                const endOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
+
+                const response = await gapi.client.calendar.events.list({
+                    'calendarId': 'primary',
+                    'timeMin': startOfDay.toISOString(),
+                    'timeMax': endOfDay.toISOString(),
+                    'showDeleted': false,
+                    'singleEvents': true,
+                    'orderBy': 'startTime'
+                });
+                
+                return response.result.items || [];
+            } catch (err) {
+                console.error('Erro ao buscar calendário:', err);
+                return [];
+            }
+        }
+
+        async function fetchRealData() {
+            const unreadCount = await getUnreadEmailsCount();
+            document.getElementById('email-count').innerText = unreadCount;
+
+            const events = await getMeetingsToday();
+            document.getElementById('meetings-count').innerText = events.length;
+
+            const agendaList = document.getElementById('agenda-list');
+            agendaList.innerHTML = '';
+            
+            if (events.length === 0) {
+                agendaList.innerHTML = '<div class="agenda-item" style="justify-content: center; opacity: 0.8;">Nenhuma reunião hoje 🎉</div>';
+            } else {
+                events.forEach(event => {
+                    const start = event.start.dateTime || event.start.date;
+                    const startDate = new Date(start);
+                    let timeString = 'Dia todo';
+                    if (event.start.dateTime) {
+                        timeString = startDate.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                    }
+                    
+                    const title = event.summary || 'Sem título';
+                    
+                    let durationStr = '';
+                    if (event.end.dateTime && event.start.dateTime) {
+                        const diff = new Date(event.end.dateTime) - new Date(event.start.dateTime);
+                        const minutes = Math.floor(diff / 60000);
+                        if (minutes >= 60) {
+                            const h = Math.floor(minutes/60);
+                            const m = minutes % 60;
+                            durationStr = m > 0 ? `${h}h ${m}min` : `${h}h`;
+                        } else {
+                            durationStr = `${minutes} min`;
+                        }
+                    } else {
+                        durationStr = 'Dia todo';
+                    }
+
+                    agendaList.innerHTML += `
+                        <div class="agenda-item">
+                            <div class="agenda-time">${timeString}</div>
+                            <div class="agenda-details">
+                                <div class="agenda-title">${title}</div>
+                                <div class="agenda-duration">${durationStr}</div>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+        }
+        */
+
+        // Define a data atual
+        const today = new Date();
+        const options = { day: 'numeric', month: 'long', year: 'numeric' };
+        document.getElementById('current-date').innerText = today.toLocaleDateString('pt-BR', options);
+
+        // --- CHART JS ---
+        const ctx = document.getElementById('emailsChart').getContext('2d');
+
+        // Criar um gradiente com a cor de destaque (roxo para azulado)
+        const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+        gradient.addColorStop(0, 'rgba(168, 85, 247, 0.8)'); // Roxo do tema
+        gradient.addColorStop(1, 'rgba(59, 130, 246, 0.1)'); // Azul claro transparente
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'],
+                datasets: [{
+                    label: 'E-mails recebidos',
+                    data: [12, 5, 8, 20, 3, 15, 9],
+                    backgroundColor: gradient,
+                    borderColor: 'rgba(168, 85, 247, 1)',
+                    borderWidth: 1,
+                    borderRadius: 6,
+                    barPercentage: 0.5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false // Oculta a legenda para ficar mais limpo
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(30, 41, 59, 0.95)', // Fundo escuro do tooltip
+                        titleColor: '#f8fafc',
+                        bodyColor: '#f8fafc',
+                        borderColor: 'rgba(255, 255, 255, 0.1)',
+                        borderWidth: 1,
+                        padding: 12,
+                        cornerRadius: 12,
+                        displayColors: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.05)', // Linhas de grade super sutis
+                            drawBorder: false
+                        },
+                        ticks: {
+                            color: '#94a3b8', // Cor do texto secundário
+                            font: {
+                                family: "'Outfit', sans-serif"
+                            },
+                            stepSize: 5
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false, // Sem linhas verticais
+                            drawBorder: false
+                        },
+                        ticks: {
+                            color: '#94a3b8',
+                            font: {
+                                family: "'Outfit', sans-serif"
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        
+        // --- Lógica do Google Sign-In ---
+        const CLIENT_ID = '51718979006-4h5igeee51cc7qktbgqas0t2navd87u7.apps.googleusercontent.com';
+        const SCOPES = 'https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/calendar.readonly';
+
+        let tokenClient;
+        let gapiInited = false;
+        let gisInited = false;
+
+        document.getElementById('date-text').innerText = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long' }).format(new Date());
+
+        function gapiLoaded() {
+            gapi.load('client', initializeGapiClient);
+        }
+
+        async function initializeGapiClient() {
+            await gapi.client.init({});
+            await gapi.client.load('https://www.googleapis.com/discovery/v1/apis/gmail/v1/rest');
+            await gapi.client.load('https://www.googleapis.com/discovery/v1/apis/calendar/v3/rest');
+            gapiInited = true;
+            maybeEnableButtons();
+        }
+
+        function gisLoaded() {
+            tokenClient = google.accounts.oauth2.initTokenClient({
+                client_id: CLIENT_ID,
+                scope: SCOPES,
+                callback: '', // definido no clique
+            });
+            gisInited = true;
+            maybeEnableButtons();
+        }
+
+        function maybeEnableButtons() {
+            if (gapiInited && gisInited) {
+                document.getElementById('authorize_button').style.display = 'inline-flex';
+            }
+        }
+
+        function handleAuthClick() {
+            tokenClient.callback = async (resp) => {
+                if (resp.error !== undefined) {
+                    throw (resp);
+                }
+                document.getElementById('authorize_button').style.display = 'none';
+                document.getElementById('signout_button').style.display = 'inline-flex';
+                await fetchData();
+            };
+
+            if (gapi.client.getToken() === null) {
+                tokenClient.requestAccessToken({prompt: 'consent'});
+            } else {
+                tokenClient.requestAccessToken({prompt: ''});
+            }
+        }
+
+        function handleSignoutClick() {
+            const token = gapi.client.getToken();
+            if (token !== null) {
+                google.accounts.oauth2.revoke(token.access_token);
+                gapi.client.setToken('');
+                document.getElementById('authorize_button').style.display = 'inline-flex';
+                document.getElementById('signout_button').style.display = 'none';
+                
+                // Limpar dados
+                document.getElementById('emails-count').innerText = '-';
+                document.getElementById('meetings-count').innerText = '-';
+                document.getElementById('agenda-list').innerHTML = `
+                    <div class="agenda-item">
+                        <div class="agenda-details">
+                            <div class="agenda-title">Faça login para ver sua agenda</div>
+                        </div>
+                    </div>`;
+            }
+        }
+
+        async function fetchData() {
+            try {
+                // 1. Buscar emails não lidos
+                const gmailResponse = await gapi.client.gmail.users.messages.list({
+                    'userId': 'me',
+                    'q': 'is:unread'
+                });
+                const unreadCount = gmailResponse.result.resultSizeEstimate || 0;
+                document.getElementById('emails-count').innerText = unreadCount;
+
+                // 2. Buscar Eventos do Calendário para os próximos 7 dias
+                const startOfDay = new Date();
+                startOfDay.setHours(0, 0, 0, 0);
+                const endOfDay = new Date();
+                endOfDay.setDate(endOfDay.getDate() + 7);
+                endOfDay.setHours(23, 59, 59, 999);
+
+                const calendarResponse = await gapi.client.calendar.events.list({
+                    'calendarId': 'primary',
+                    'timeMin': startOfDay.toISOString(),
+                    'timeMax': endOfDay.toISOString(),
+                    'showDeleted': false,
+                    'singleEvents': true,
+                    'maxResults': 10,
+                    'orderBy': 'startTime'
+                });
+
+                const events = calendarResponse.result.items || [];
+                document.getElementById('meetings-count').innerText = events.length;
+
+                const agendaList = document.getElementById('agenda-list');
+                agendaList.innerHTML = ''; 
+
+                if (events.length > 0) {
+                    events.forEach(event => {
+                        const start = event.start.dateTime || event.start.date;
+                        const startDate = new Date(start);
+                        const timeString = startDate.toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'});
+                        
+                        let duration = "O dia todo";
+                        if (event.end && event.end.dateTime && event.start.dateTime) {
+                            const end = new Date(event.end.dateTime);
+                            const diffMs = end - startDate;
+                            const diffMins = Math.round(diffMs / 60000);
+                            if (diffMins >= 60) {
+                                const hours = Math.floor(diffMins / 60);
+                                const mins = diffMins % 60;
+                                duration = `${hours}h${mins > 0 ? ` ${mins}m` : ''}`;
+                            } else {
+                                duration = `${diffMins} min`;
+                            }
+                        }
+
+                        const title = event.summary || "Sem título";
+
+                        const itemHtml = `
+                        <div class="agenda-item">
+                            <div class="agenda-time">${event.start.dateTime ? timeString : 'Dia todo'}</div>
+                            <div class="agenda-details">
+                                <div class="agenda-title">${title}</div>
+                                <div class="agenda-duration">${duration}</div>
+                            </div>
+                        </div>`;
+                        agendaList.innerHTML += itemHtml;
+                    });
+                } else {
+                    agendaList.innerHTML = '<div class="agenda-item"><div class="agenda-details"><div class="agenda-title">Nenhum evento nos próximos 7 dias 🎉</div></div></div>';
+                }
+            } catch (err) {
+                console.error("Erro ao buscar dados", err);
+                alert("Houve um erro ao buscar os dados do Google. Verifique o console.");
+            }
+        }
+    </script>
+    <script async defer src="https://accounts.google.com/gsi/client" onload="gisLoaded()"></script>
+    <script async defer src="https://apis.google.com/js/api.js" onload="gapiLoaded()"></script>
+</body>
+
+</html>
